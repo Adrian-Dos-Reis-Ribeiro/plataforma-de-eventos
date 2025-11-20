@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UninCor | Plataforma de Eventos - Login</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #111827;
+      --primary: #38bdf8;
+      --accent: #22d3ee;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --focus: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;
+      background: radial-gradient(1200px 600px at 20% 0%, #179617, var(--bg));
+      color: var(--text);
+      min-height: 100vh; display: grid; place-items: center; padding: 2rem;
+    }
+    .container {
+      width: 100%; max-width: 980px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem;
+    }
+
+     .logo img {
+  height: 80px;   /* ajuste conforme necessário */
+  width: 34px;    /* mantém proporção */
+  object-fit: contain;
+}
+    
+    .hero {
+      background: linear-gradient(180deg, #87b3bb 0%, rgb(21, 20, 24) 100%);
+      border: 1px solid #c5c9c5; border-radius: 12px; padding: 2rem; position: relative; overflow: hidden;
+    }
+    .hero h1 { margin: 0 0 0.5rem; font-size: 2rem; letter-spacing: .5px; }
+    .hero p { margin: 0.5rem 0 1.25rem; color: var(--muted); }
+    .badges { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+    .badge { border: 1px solid #dce3e4; color: #cbd5e1; background: #199b4b; padding: .4rem .6rem; border-radius: 999px; font-size: .8rem; }
+    .login-card {
+      background: rgba(118, 135, 172, 0.85); border: 1px solid #181c20; border-radius: 12px; padding: 1.5rem;
+      backdrop-filter: saturate(140%) blur(6px);
+    }
+    .logo {
+      display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem;
+    }
+    .logo .mark {
+      width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 10px 30px rgba(34,211,238,.25);
+    }
+    .logo span { font-weight: 700; letter-spacing: .3px; }
+    .subtitle { color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+
+    .field { margin-bottom: .9rem; }
+    .label { font-size: .85rem; color: #cbd5e1; margin-bottom: .35rem; display: block; }
+    .input {
+      width: 100%; padding: .7rem .8rem; border-radius: 8px; border: 1px solid #0b0d0f;
+      background: #aab1c0; color: var(--text); outline: none; transition: border .2s;
+    }
+    .input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(96,165,250,.15); }
+    .row { display: flex; gap: .8rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      padding: .7rem .9rem; border-radius: 8px; border: 1px solid #66b0e0; cursor: pointer;
+      background: #1bebe0; color: var(--text); transition: transform .06s ease, background .2s, border .2s;
+    }
+    .btn:hover { background: #0e1830; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent)); border: none; color: #0b1220; font-weight: 700;
+    }
+    .btn-link {
+      background: transparent; border: none; color: var(--primary); padding: .2rem .1rem;
+    }
+    .help { display: flex; justify-content: space-between; align-items: center; margin-top: .6rem; }
+    .consent { display: flex; align-items: flex-start; gap: .5rem; color: var(--muted); font-size: .85rem; margin-top: .4rem; }
+    .error { color: var(--danger); font-size: .85rem; margin-top: .4rem; min-height: 1rem; }
+    .success { color: var(--success); font-size: .85rem; margin-top: .4rem; }
+
+    .divider { height: 1px; background: #1f2937; margin: 1rem 0; }
+    .roles { display: flex; gap: .8rem; margin-bottom: .8rem; }
+    .role {
+      flex: 1; border: 1px solid #283143; border-radius: 8px; padding: .6rem .7rem; cursor: pointer;
+      display: grid; gap: .25rem; background: #0b1324;
+    }
+    .role.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34,211,238,.15); }
+    .role .title { font-weight: 600; }
+    .role .desc { color: var(--muted); font-size: .85rem; }
+
+    .footer { color: var(--muted); font-size: .85rem; margin-top: 1rem; }
+    .grid-quick { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .8rem; }
+    .quick { border: 1px dashed #283143; border-radius: 8px; padding: .6rem; font-size: .85rem; color: #cbd5e1; }
+    .quick code { color: #93c5fd; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,.7); display: none; place-items: center; z-index: 50;
+    }
+    .modal {
+      width: 100%; max-width: 520px; background: #0b1324; border: 1px solid #283143; border-radius: 12px; padding: 1rem 1rem 1.2rem;
+      box-shadow: 0 20px 60px rgba(2,6,23,.6);
+    }
+    .modal h3 { margin: .2rem 0 .8rem; }
+    .modal-actions { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .8rem; }
+    .modal .input { background: #0a1222; }
+
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Plataforma de eventos acadêmicos</h1>
+   <div style="display: flex; align-items: center;">
+  <img src="logotransp.png" alt="Logo UninCor" style="height:50px; margin-right:10px;">
+  <span>Bem vindo</span>
+</div>
+      <p>Centralize divulgação, inscrições, presenças e certificados em um só lugar. Login para alunos com CPF ou matrícula e primeiro acesso simplificado.</p>
+      <div class="badges">
+        <span class="badge">QR Code para presença</span>
+        <span class="badge">Certificados automáticos</span>
+        <span class="badge">Dashboards gerenciais</span>
+        <span class="badge">LGPD-ready</span>
+      </div>
+      <div class="grid-quick">
+        <div class="quick">
+          <div><strong>Aluno exemplo:</strong></div>
+          <div>CPF: <code>12345678901</code></div>
+          <div>Matrícula: <code>20250001</code></div>
+          <div>E-mail: <code>aluno@unincor.br</code></div>
+          <div>Senha (após primeiro acesso): <code>Senha@123</code></div>
+        </div>
+        <div class="quick">
+          <div><strong>Admin exemplo:</strong></div>
+          <div>Usuário: <code>admin</code></div>
+          <div>Senha: <code>Admin@123</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="login-card">
+      <div class="logo">
+        <div class="mark"></div>
+        <span>UninCor • Eventos 2026</span> 
+      </div>
+      <div class="subtitle">Acesse sua conta para gerenciar eventos, inscrições e certificados.</div>
+
+      <div class="roles" id="roleGroup">
+        <div class="role active" data-role="participant">
+          <div class="title">Participante</div>
+          <div class="desc">Aluno ou visitante</div>
+        </div>
+        <div class="role" data-role="admin">
+          <div class="title">Administrador</div>
+          <div class="desc">Equipe da universidade</div>
+        </div>
+      </div>
+
+      <form id="loginForm" autocomplete="on" novalidate>
+        <div class="field" id="idField">
+          <label class="label" id="idLabel">CPF ou matrícula</label>
+          <input class="input" id="userId" name="userId" placeholder="Digite seu CPF ou matrícula" inputmode="numeric" />
+        </div>
+
+        <div class="field">
+          <label class="label">Senha</label>
+          <input class="input" id="password" name="password" type="password" placeholder="Digite sua senha" />
+        </div>
+
+        <div class="help">
+          <button type="button" class="btn-link" id="firstAccessBtn">Primeiro acesso</button>
+          <button type="button" class="btn-link" id="forgotBtn">Esqueci minha senha</button>
+        </div>
+
+        <div class="consent">
+          <input type="checkbox" id="consent" />
+          <label for="consent">Concordo com o uso dos meus dados pessoais para fins de participação em eventos, conforme LGPD.</label>
+        </div>
+
+        <div class="error" id="errorBox"></div>
+        <div class="success" id="successBox"></div>
+
+        <div class="row" style="margin-top:.6rem;">
+          <button type="submit" class="btn btn-primary" id="loginBtn">Entrar</button>
+          <button type="button" class="btn" id="showPolicyBtn">Política de privacidade</button>
+        </div>
+      </form>
+      <div class="footer">Dica: alunos usam CPF ou matrícula. Visitantes precisam cadastro prévio.</div>
+    </section>
+  </div>
+
+  <!-- Modal: Primeiro acesso -->
+  <div class="modal-backdrop" id="firstAccessModal">
+    <div class="modal">
+      <h3>Primeiro acesso (aluno)</h3>
+      <p class="subtitle">Valide seu registro existente e defina uma senha.</p>
+      <div class="field">
+        <label class="label">CPF ou matrícula</label>
+        <input class="input" id="faUserId" placeholder="Ex.: 12345678901 ou 20250001">
+      </div>
+      <div class="field">
+        <label class="label">E-mail cadastrado</label>
+        <input class="input" id="faEmail" type="email" placeholder="Seu e-mail institucional">
+      </div>
+      <div class="field">
+        <label class="label">Nova senha</label>
+        <input class="input" id="faPassword" type="password" placeholder="Mínimo 8 caracteres, letras e números">
+      </div>
+      <div class="error" id="faError"></div>
+      <div class="success" id="faSuccess"></div>
+      <div class="modal-actions">
+        <button class="btn" id="faCancel">Cancelar</button>
+        <button class="btn btn-primary" id="faSave">Salvar senha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Recuperar senha -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal">
+      <h3>Recuperar senha</h3>
+      <p class="subtitle">Enviaremos um link de recuperação para seu e-mail.</p>
+      <div class="field">
+        <label class="label">CPF ou matrícula</label>
+        <input class="input" id="fgUserId" placeholder="Ex.: 12345678901 ou 20250001">
+      </div>
+      <div class="field">
+        <label class="label">E-mail</label>
+        <input class="input" id="fgEmail" type="email" placeholder="E-mail cadastrado">
+      </div>
+      <div class="error" id="fgError"></div>
+      <div class="success" id="fgSuccess"></div>
+      <div class="modal-actions">
+        <button class="btn" id="fgCancel">Cancelar</button>
+        <button class="btn btn-primary" id="fgSend">Enviar link</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------
+    // Mock de "banco existente"
+    // ---------------------------
+    const seedData = {
+      students: [
+        {
+          id: "12345678901", // CPF
+          matricula: "20250001",
+          nome: "Aluno Exemplo",
+          email: "aluno@unincor.br",
+          curso: "TI",
+          senhaHash: null // será definido no primeiro acesso
+        }
+      ],
+      admins: [
+        { id: "admin", nome: "Administrador", email: "admin@unincor.br", senhaHash: hash("Admin@123") }
+      ]
+    };
+
+    // Persistir seed no localStorage se vazio
+    if (!localStorage.getItem("unin_db")) {
+      localStorage.setItem("unin_db", JSON.stringify(seedData));
+    }
+
+    function loadDB() { return JSON.parse(localStorage.getItem("unin_db")); }
+    function saveDB(db) { localStorage.setItem("unin_db", JSON.stringify(db)); }
+
+    // ---------------------------
+    // Utilitários simples
+    // ---------------------------
+    function hash(str) {
+      // Hash simples (não seguro) para demo. Substitua por bcrypt/argon2 no backend.
+      let h = 0; for (let i = 0; i < str.length; i++) { h = (h << 5) - h + str.charCodeAt(i); h |= 0; }
+      return "h" + Math.abs(h);
+    }
+    function isCPF(v) { return /^\d{11}$/.test(v); }
+    function isMatricula(v) { return /^\d{5,12}$/.test(v); }
+    function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function strongPassword(v) {
+      return /[A-Za-z]/.test(v) && /\d/.test(v) && v.length >= 8;
+    }
+
+    // ---------------------------
+    // UI e eventos
+    // ---------------------------
+    const roleCards = document.querySelectorAll(".role");
+    const idField = document.getElementById("idField");
+    const idLabel = document.getElementById("idLabel");
+    const userIdInput = document.getElementById("userId");
+    const passwordInput = document.getElementById("password");
+    const errorBox = document.getElementById("errorBox");
+    const successBox = document.getElementById("successBox");
+    const consent = document.getElementById("consent");
+
+    let currentRole = "participant";
+    roleCards.forEach(card => {
+      card.addEventListener("click", () => {
+        roleCards.forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        currentRole = card.dataset.role;
+
+        if (currentRole === "admin") {
+          idLabel.textContent = "Usuário";
+          userIdInput.placeholder = "Digite seu usuário (ex.: admin)";
+        } else {
+          idLabel.textContent = "CPF ou matrícula";
+          userIdInput.placeholder = "Digite seu CPF ou matrícula";
+        }
+        errorBox.textContent = "";
+        successBox.textContent = "";
+      });
+    });
+
+    // Login
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorBox.textContent = "";
+      successBox.textContent = "";
+
+      const id = userIdInput.value.trim();
+      const pwd = passwordInput.value;
+
+      if (!consent.checked) {
+        errorBox.textContent = "Você precisa aceitar o consentimento LGPD para continuar.";
+        return;
+      }
+      if (!id || !pwd) {
+        errorBox.textContent = "Informe usuário/identificador e senha.";
+        return;
+      }
+
+      const db = loadDB();
+
+      if (currentRole === "admin") {
+  const admin = db.admins.find(a => a.id === id);
+  if (!admin || admin.senhaHash !== hash(pwd)) {
+    errorBox.textContent = "Credenciais de administrador inválidas.";
+    return;
+  }
+  successBox.textContent = "Login de administrador bem-sucedido. Redirecionando para o painel...";
+  
+  // Salva nome e token no localStorage (para uso no admin.html)
+  localStorage.setItem("token", hash(pwd));         // exemplo de token simples
+  localStorage.setItem("admin_name", admin.nome);
+
+  setTimeout(() => {
+    window.location.href = "admin.html";  // redireciona
+  }, 800);
+
+  return;
+}
+
+
+      // Participante
+      const student = db.students.find(s => s.id === id || s.matricula === id);
+      if (!student) {
+        errorBox.textContent = "Identificador não encontrado. Se você é visitante, realize cadastro prévio.";
+        return;
+      }
+      if (!student.senhaHash) {
+        errorBox.textContent = "Senha não definida. Use 'Primeiro acesso' para criar sua senha.";
+        return;
+      }
+      if (student.senhaHash !== hash(pwd)) {
+        errorBox.textContent = "Senha incorreta. Tente novamente ou use 'Esqueci minha senha'.";
+        return;
+      }
+      successBox.textContent = "Login realizado com sucesso. Abrindo sua área do participante...";
+      setTimeout(() => alert("Área do participante: meus eventos, presenças, certificados."), 800);
+    });
+
+    // Modais
+    const firstAccessModal = document.getElementById("firstAccessModal");
+    const forgotModal = document.getElementById("forgotModal");
+
+    function openModal(el) { el.style.display = "grid"; }
+    function closeModal(el) { el.style.display = "none"; }
+
+    document.getElementById("firstAccessBtn").addEventListener("click", () => openModal(firstAccessModal));
+    document.getElementById("forgotBtn").addEventListener("click", () => openModal(forgotModal));
+
+    // Primeiro acesso
+    document.getElementById("faCancel").addEventListener("click", () => closeModal(firstAccessModal));
+    document.getElementById("faSave").addEventListener("click", () => {
+      const id = document.getElementById("faUserId").value.trim();
+      const email = document.getElementById("faEmail").value.trim();
+      const pwd = document.getElementById("faPassword").value;
+
+      const faError = document.getElementById("faError");
+      const faSuccess = document.getElementById("faSuccess");
+      faError.textContent = ""; faSuccess.textContent = "";
+
+      if (!id || !email || !pwd) { faError.textContent = "Preencha todos os campos."; return; }
+      if (!isEmail(email)) { faError.textContent = "E-mail inválido."; return; }
+      if (!strongPassword(pwd)) { faError.textContent = "Senha fraca. Use mínimo 8 caracteres, letras e números."; return; }
+
+      const db = loadDB();
+      const student = db.students.find(s => s.id === id || s.matricula === id);
+      if (!student) { faError.textContent = "Aluno não encontrado no banco da instituição."; return; }
+      if (student.email.toLowerCase() !== email.toLowerCase()) { faError.textContent = "E-mail não corresponde ao cadastro."; return; }
+
+      student.senhaHash = hash(pwd);
+      saveDB(db);
+      faSuccess.textContent = "Senha definida com sucesso. Você já pode fazer login.";
+      setTimeout(() => closeModal(firstAccessModal), 900);
+    });
+
+    // Recuperar senha
+    document.getElementById("fgCancel").addEventListener("click", () => closeModal(forgotModal));
+    document.getElementById("fgSend").addEventListener("click", () => {
+      const id = document.getElementById("fgUserId").value.trim();
+      const email = document.getElementById("fgEmail").value.trim();
+
+      const fgError = document.getElementById("fgError");
+      const fgSuccess = document.getElementById("fgSuccess");
+      fgError.textContent = ""; fgSuccess.textContent = "";
+
+      if (!id || !email) { fgError.textContent = "Preencha CPF/matrícula e e-mail."; return; }
+      if (!isEmail(email)) { fgError.textContent = "E-mail inválido."; return; }
+
+      const db = loadDB();
+      const student = db.students.find(s => s.id === id || s.matricula === id);
+      if (!student) { fgError.textContent = "Registro não encontrado."; return; }
+      if (student.email.toLowerCase() !== email.toLowerCase()) { fgError.textContent = "E-mail não corresponde ao cadastro."; return; }
+
+      // Simula envio de e-mail
+      fgSuccess.textContent = "Link de recuperação enviado para seu e-mail.";
+      setTimeout(() => closeModal(forgotModal), 1200);
+    });
+
+    // Política
+    document.getElementById("showPolicyBtn").addEventListener("click", () => {
+      alert("LGPD: seus dados são tratados somente para inscrição, presença e emissão de certificados. Solicite exclusão a qualquer momento.");
+    });
+
+    // Acessibilidade basica: fechar modal com ESC
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        closeModal(firstAccessModal);
+        closeModal(forgotModal);
+      }
+    });
+  </script>
+</body>
+</html>

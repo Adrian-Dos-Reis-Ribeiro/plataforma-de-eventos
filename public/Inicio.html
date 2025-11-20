@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hackathon UninCor 2025 - Início</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --cor-bg: #0f172a;        /* Preto azulado */
+      --cor-primaria: #064e3b;  /* Verde escuro */
+      --cor-texto: #ffffff;     /* Branco */
+      --radius: 14px;
+      --transicao: 0.25s ease;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", Arial, sans-serif;
+      background: var(--cor-bg);
+      color: var(--cor-texto);
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--cor-bg);
+      color: var(--cor-texto);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo img {
+      height: 52px;
+      width: auto;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(6, 78, 59, 0.6);
+    }
+
+    .site-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    nav {
+      display: flex;
+      gap: 14px;
+    }
+
+    .btn-nav {
+      padding: 10px 20px;
+      background: transparent;
+      border: 1px solid var(--cor-primaria);
+      color: var(--cor-texto);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transicao);
+      text-decoration: none;
+    }
+
+    .btn-nav:hover {
+      background: var(--cor-primaria);
+      border-color: var(--cor-primaria);
+      box-shadow: 0 0 14px rgba(6, 78, 59, 0.7);
+      transform: translateY(-2px);
+    }
+
+    /* Banner */
+    .banner {
+      margin: 40px auto;
+      width: 90%;
+      max-width: 1100px;
+      height: 220px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--cor-primaria), var(--cor-bg));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--cor-texto);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+    }
+
+    /* Logo central */
+    .logo-central {
+      display: block;
+      margin: 60px auto 20px auto;
+      max-width: 240px;
+      filter: drop-shadow(0 0 16px rgba(6, 78, 59, 0.7));
+    }
+
+    .content {
+      margin: auto;
+      margin-top: 40px;
+      background: #ffffff;
+      width: 90%;
+      max-width: 880px;
+      padding: 40px;
+      border-radius: var(--radius);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      color: #0f172a;
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--cor-primaria);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <img src="logounincor.png" alt="Logo UninCor" />
+      <div class="site-title">Eventos UninCor</div>
+    </div>
+
+    <nav>
+      <a class="btn-nav" href="inicio.html">Início</a>
+      <a class="btn-nav" href="login.html">Login</a>
+      <a class="btn-nav" href="events.html">Eventos</a>
+      <a class="btn-nav" href="certificados.html">Certificados</a>
+      <a class="btn-nav" href="contatos.html">Contato</a>
+    </nav>
+  </header>
+
+  <!-- LOGO CENTRAL -->
+  <img src="logounincor.png" alt="Logo principal animado" class="logo-central" />
+
+  <!-- BANNER -->
+  <div class="banner">Hackathon UninCor 2025 - Desafio Real, Mentes Únicas!</div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <h2>Plataforma De Eventos UninCor</h2>
+    <p>
+      Explore todos os eventos acadêmicos da UninCor: palestras, workshops,
+      minicursos e muito mais. Faça sua inscrição, confirme presença e baixe
+      seus certificados com agilidade e organização.
+    </p>
+  </div>
+
+</body>
+</html>

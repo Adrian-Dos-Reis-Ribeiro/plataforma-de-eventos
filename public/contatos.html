@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contato - Nome da Instituição</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    section {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    h2 {
+      color: #004080;
+    }
+    .info {
+      margin-bottom: 20px;
+    }
+    a {
+      color: #004080;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #004080;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #003060;
+    }
+    footer {
+      background-color: #004080;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Contato - Nome da Instituição</h1>
+  </header>
+
+  <section>
+    <div class="info">
+      <h2>📍 Endereço</h2>
+      <p>Rua Exemplo, nº 123<br>Bairro Central, Cidade – Estado<br>CEP: 00000-000</p>
+    </div>
+
+    <div class="info">
+      <h2>📧 E-mail</h2>
+      <p><a href="mailto:contato@instituicao.org">contato@instituicao.org</a></p>
+      <p><a href="mailto:suporte@instituicao.org">suporte@instituicao.org</a></p>
+    </div>
+
+    <div class="info">
+      <h2>☎️ Telefones</h2>
+      <p>(00) 1234-5678 – Central de Atendimento</p>
+      <p>(00) 98765-4321 – WhatsApp</p>
+    </div>
+
+    <div class="info">
+      <h2>🕒 Horário de Atendimento</h2>
+      <p>Segunda a Sexta: 8h às 18h<br>Sábado: 9h às 13h<br>Domingo: fechado</p>
+    </div>
+
+    <div class="info">
+      <h2>🌐 Redes Sociais</h2>
+      <p>
+        <a href="https://facebook.com/instituicao" target="_blank">Facebook</a><br>
+        <a href="https://instagram.com/instituicao" target="_blank">Instagram</a><br>
+        <a href="https://linkedin.com/company/instituicao" target="_blank">LinkedIn</a>
+      </p>
+    </div>
+
+    <div class="info">
+      <h2>📩 Formulário de Contato</h2>
+      <form id="contactForm">
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" required>
+
+        <label for="email">E-mail:</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="mensagem">Mensagem:</label>
+        <textarea id="mensagem" name="mensagem" rows="5" required></textarea>
+
+        <button type="submit">Enviar</button>
+      </form>
+      <p id="feedback"></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Nome da Instituição - Todos os direitos reservados</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('contactForm');
+    const feedback = document.getElementById('feedback');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault(); // impede envio real
+
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const mensagem = document.getElementById('mensagem').value.trim();
+
+      if (nome === "" || email === "" || mensagem === "") {
+        feedback.textContent = "⚠️ Por favor, preencha todos os campos.";
+        feedback.style.color = "red";
+      } else {
+        feedback.textContent = "✅ Obrigado, " + nome + "! Sua mensagem foi enviada.";
+        feedback.style.color = "green";
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>

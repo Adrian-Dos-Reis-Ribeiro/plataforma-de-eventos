@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Certificados - Hackathon UninCor 2025</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --cor-bg: #0f172a;
+      --cor-primaria: #14b8a6;
+      --cor-texto: #ffffff;
+      --cor-card: #ffffff;
+      --cor-cinza: #64748b;
+      --radius: 14px;
+      --transicao: 0.25s ease;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--cor-bg);
+      color: var(--cor-texto);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo img {
+      height: 52px;
+      width: auto;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(20, 184, 166, 0.6);
+    }
+
+    .site-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    nav {
+      display: flex;
+      gap: 14px;
+    }
+
+    .btn-nav {
+      padding: 10px 20px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--cor-texto);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transicao);
+      text-decoration: none;
+    }
+
+    .btn-nav:hover {
+      background: var(--cor-primaria);
+      border-color: var(--cor-primaria);
+      box-shadow: 0 0 14px rgba(20, 184, 166, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .content {
+      margin: auto;
+      margin-top: 40px;
+      background: var(--cor-card);
+      width: 90%;
+      max-width: 880px;
+      padding: 40px;
+      border-radius: var(--radius);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    input {
+      padding: 12px;
+      border: 1px solid var(--cor-cinza);
+      border-radius: var(--radius);
+      font-size: 1rem;
+    }
+
+    button {
+      background: var(--cor-primaria);
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transicao);
+    }
+
+    button:hover {
+      background: #0f172a;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: #f1f5f9;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <img src="logounincor.png" alt="Logo UninCor" />
+      <div class="site-title">Eventos UninCor</div>
+    </div>
+
+    <nav>
+      <a class="btn-nav" href="inicio.html">Início</a>
+      <a class="btn-nav" href="login.html">Login</a>
+      <a class="btn-nav" href="events.html">Eventos</a>
+      <a class="btn-nav" href="certificados.html">Certificados</a>
+      <a class="btn-nav" href="contatos.html">Contato</a>
+    </nav>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <h2>Validação de Certificados</h2>
+    <p>Digite o código de validação presente no seu certificado para confirmar sua autenticidade:</p>
+
+    <form id="formCertificado">
+      <input type="text" id="codigo" placeholder="Digite o código de validação" required />
+      <button type="submit">Validar Certificado</button>
+    </form>
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('formCertificado');
+    const resultado = document.getElementById('resultado');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codigo = document.getElementById('codigo').value.trim();
+
+      if (!codigo) {
+        resultado.textContent = "⚠️ Informe um código válido.";
+        resultado.style.color = "red";
+        return;
+      }
+
+      try {
+        const resp = await fetch(`../api/certificados.php?validate=${codigo}`);
+        const data = await resp.json();
+
+        if (data.valid) {
+          resultado.style.color = "green";
+          resultado.innerHTML = `
+            ✅ Certificado válido!<br>
+            <strong>Nome:</strong> ${data.certificate.user_name}<br>
+            <strong>Evento:</strong> ${data.certificate.event_title}<br>
+            <strong>Emitido em:</strong> ${data.certificate.issued_at}<br>
+            <a href="../api/certificados.php?download=${codigo}" target="_blank">📄 Baixar Certificado</a>
+          `;
+        } else {
+          resultado.style.color = "red";
+          resultado.textContent = "❌ Certificado não encontrado.";
+        }
+      } catch (error) {
+        resultado.style.color = "red";
+        resultado.textContent = "Erro ao validar certificado.";
+      }
+    });
+  </script>
+
+</body>
+</html>

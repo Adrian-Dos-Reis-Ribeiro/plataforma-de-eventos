@@ -1,0 +1,261 @@
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel Admin — Eventos UninCor</title>
+  <style>
+    :root{
+      --bg:#0f172a; --accent:#14b8a6; --card:#ffffff; --muted:#64748b;
+      --radius:12px;
+    }
+    body{font-family:Inter, Arial, sans-serif;margin:0;background:#f3f6f8;color:#0f172a;}
+    header{background:var(--bg);color:white;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header h1{font-size:1.1rem;margin:0}
+    .wrap{max-width:1200px;margin:28px auto;padding:0 20px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:22px}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 8px 22px rgba(2,6,23,0.08)}
+    .event-list{display:grid;gap:14px;max-height:68vh;overflow:auto;padding-right:6px}
+    .event-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;border:1px solid rgba(15,23,42,0.04)}
+    .event-card img{width:110px;height:72px;object-fit:cover;border-radius:8px}
+    .event-meta{flex:1}
+    .event-meta h3{margin:0;font-size:1rem;color:var(--bg)}
+    .event-meta p{margin:6px 0;color:var(--muted);font-size:0.9rem}
+    .controls{display:flex;gap:8px;align-items:center}
+    button, input[type="submit"]{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:10px;cursor:pointer}
+    button[aria-pressed="true"]{outline:3px solid rgba(20,184,166,0.22)}
+    .muted-btn{background:#eef2f6;color:#0f172a;border:1px solid #e6eef0}
+    label{display:block;font-size:0.85rem;margin-bottom:6px}
+    input[type="text"], input[type="date"], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef0;background:#fbfdff}
+    .form-section{display:grid;gap:10px;margin-bottom:12px}
+    .small{font-size:0.85rem;color:var(--muted)}
+    .search{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+    .search input{padding:10px;border-radius:10px;border:1px solid #e6eef0;flex:1}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media(max-width:980px){ .grid{grid-template-columns:1fr} .event-list{max-height:unset} .card{padding:14px} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Painel Admin — Eventos UninCor</h1>
+    <div class="small">Conectado como <strong id="admin-name">Admin</strong></div>
+    
+  </header>
+
+  <main class="wrap">
+    <div class="grid" role="main">
+      <div class="card" aria-labelledby="lista-title">
+        <h2 id="lista-title">Eventos (CRUD)</h2>
+        <div class="search" role="search">
+          <input id="q" type="text" placeholder="Pesquisar por título ou palestrante" aria-label="Pesquisar eventos">
+          <button id="searchBtn" class="muted-btn">Pesquisar</button>
+          <button id="refreshBtn" class="muted-btn">Atualizar</button>
+        </div>
+        <div class="event-list" id="eventList" aria-live="polite" tabindex="0"></div>
+      </div>
+
+      <aside class="card" aria-labelledby="form-title">
+        <h2 id="form-title">Criar / Editar Evento</h2>
+        <form id="eventForm" enctype="multipart/form-data" aria-describedby="form-help">
+          <div class="form-section">
+            <label for="title">Título</label>
+            <input id="title" name="title" type="text" required placeholder="Ex: Workshop de IA">
+          </div>
+          <div class="form-section">
+            <label for="description">Descrição</label>
+            <textarea id="description" name="description" rows="4" placeholder="Descrição curta"></textarea>
+          </div>
+          <div class="form-section">
+            <label for="start_at">Data e hora (início)</label>
+            <input id="start_at" name="start_at" type="datetime-local" required>
+          </div>
+          <div class="form-section">
+            <label for="capacity">Capacidade (0 = ilimitado)</label>
+            <input id="capacity" name="capacity" type="number" min="0" value="0">
+          </div>
+          <div class="form-section">
+            <label for="image">Imagem do evento (jpg/png)</label>
+            <input id="image" name="image" type="file" accept="image/*" aria-label="Imagem do evento">
+            <div class="small" id="image-preview-area" aria-hidden="true"></div>
+          </div>
+          <input type="hidden" id="eventId" value="">
+          <div class="actions" role="group" aria-label="Ações do formulário">
+            <input id="saveBtn" type="submit" value="Salvar evento">
+            <button id="clearBtn" type="button" class="muted-btn">Limpar</button>
+            <button id="deleteBtn" type="button" class="muted-btn" aria-disabled="true" disabled>Excluir</button>
+          </div>
+          <p id="form-help" class="small" style="margin-top:10px">Os campos obrigatórios estão marcados. Use imagens em alta resolução para apresentar melhor o evento.</p>
+        </form>
+        <hr style="margin:16px 0">
+        <div>
+          <h3 style="margin:0 0 8px 0">Ações rápidas</h3>
+          <p class="small">Gere certificados para inscrições ou exporte a lista.</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="exportCsv" class="muted-btn">Exportar inscritos (.csv)</button>
+            <button id="genAllCerts" class="muted-btn">Gerar certificados (seleção)</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script>
+const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:4000' : location.origin + ':4000';
+const token = localStorage.getItem('token') || '';
+document.getElementById('admin-name').innerText = localStorage.getItem('admin_name') || 'Admin';
+
+const headersAuth = () => ({ 'Authorization': 'Bearer ' + token });
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v])=>{
+    if (k==='class') node.className=v;
+    else if(k.startsWith('on')) node.addEventListener(k.substring(2),v);
+    else node.setAttribute(k,v);
+  });
+  children.forEach(c=>node.appendChild(typeof c==='string'?document.createTextNode(c):c));
+  return node;
+}
+
+let events = [];
+
+async function fetchEvents(q='') {
+  try {
+    const res = await fetch(API + '/events' + (q ? '?q=' + encodeURIComponent(q) : '' ), { headers: headersAuth() });
+    if(!res.ok) throw new Error('Erro ao buscar eventos: ' + res.status);
+    const data = await res.json();
+    console.log('Eventos recebidos:', data);
+    events = data;
+    renderEvents();
+  } catch(e) {
+    console.error(e);
+    alert('Não foi possível carregar os eventos.');
+  }
+}
+
+async function uploadImage(file) {
+  if(!file) return null;
+  const fd = new FormData();
+  fd.append('image', file);
+  const res = await fetch(API + '/upload', { method:'POST', headers: headersAuth(), body: fd });
+  if(!res.ok) { const err = await res.json(); throw new Error(err.error || 'Erro upload'); }
+  return (await res.json()).path;
+}
+
+async function createEvent(payload) {
+  const res = await fetch(API + '/events', { method:'POST', headers:{ ...headersAuth(),'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+  return res.json();
+}
+
+async function updateEvent(id,payload) {
+  const res = await fetch(API+'/events/'+id, { method:'PUT', headers:{ ...headersAuth(),'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+  return res.json();
+}
+
+async function deleteEvent(id){
+  const res = await fetch(API+'/events/'+id, { method:'DELETE', headers: headersAuth() });
+  return res.json();
+}
+
+function renderEvents(){
+  const cont = document.getElementById('eventList');
+  cont.innerHTML='';
+  if(!events || events.length===0){
+    cont.appendChild(el('div',{class:'small'},['Nenhum evento encontrado.']));
+    return;
+  }
+  events.forEach(ev=>{
+    const card = el('div',{class:'event-card',tabindex:0});
+    const imgSrc = ev.image_path ? API + ev.image_path : 'placeholder.jpg';
+    const img = el('img',{src:imgSrc, alt:ev.title});
+    const meta = el('div',{class:'event-meta'},[
+      el('h3',{},[ev.title]),
+      el('p',{},[ (ev.start_at ? new Date(ev.start_at).toLocaleString() : '') + ' • ' + (ev.location||'Online') ]),
+      el('p',{class:'small'},[ev.description||'—'])
+    ]);
+    const controls = el('div',{class:'controls'},[]);
+    const editBtn = el('button',{},['Editar']);
+    editBtn.addEventListener('click',()=>fillForm(ev));
+    const certBtn = el('button',{},['Inscritos']);
+    certBtn.addEventListener('click',()=>window.location.href='eventos.html#'+ev.id);
+    controls.appendChild(editBtn);
+    controls.appendChild(certBtn);
+    card.appendChild(img); card.appendChild(meta); card.appendChild(controls);
+    cont.appendChild(card);
+  });
+}
+
+const form = document.getElementById('eventForm');
+const eventIdInput = document.getElementById('eventId');
+const deleteBtn = document.getElementById('deleteBtn');
+document.getElementById('refreshBtn').addEventListener('click',()=>fetchEvents());
+document.getElementById('searchBtn').addEventListener('click',()=>fetchEvents(document.getElementById('q').value));
+
+function fillForm(ev){
+  eventIdInput.value=ev.id;
+  document.getElementById('title').value=ev.title||'';
+  document.getElementById('description').value=ev.description||'';
+  document.getElementById('start_at').value=ev.start_at ? new Date(ev.start_at).toISOString().slice(0,16) : '';
+  document.getElementById('capacity').value=ev.capacity||0;
+  document.getElementById('image-preview-area').innerHTML = ev.image_path ? '<img src="'+API+ev.image_path+'" style="max-width:100%;border-radius:8px;margin-top:6px">' : '';
+  deleteBtn.disabled=false; deleteBtn.setAttribute('aria-disabled','false');
+}
+
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  form.reset(); eventIdInput.value=''; document.getElementById('image-preview-area').innerHTML='';
+  deleteBtn.disabled=true; deleteBtn.setAttribute('aria-disabled','true');
+});
+
+deleteBtn.addEventListener('click', async ()=>{
+  const id = eventIdInput.value;
+  if(!id) return alert('Selecione um evento para excluir');
+  if(!confirm('Excluir evento permanentemente?')) return;
+  await deleteEvent(id);
+  await fetchEvents();
+  form.reset(); eventIdInput.value=''; deleteBtn.disabled=true;
+});
+
+form.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id=eventIdInput.value;
+  const title=document.getElementById('title').value.trim();
+  const description=document.getElementById('description').value.trim();
+  const start_at=document.getElementById('start_at').value;
+  const capacity=Number(document.getElementById('capacity').value)||0;
+  const file=document.getElementById('image').files[0];
+  try{
+    let image_path=null;
+    if(file){ document.getElementById('saveBtn').value='Enviando imagem...'; image_path=await uploadImage(file); }
+    const payload={ title, description, start_at, capacity, image_path };
+    document.getElementById('saveBtn').value=id?'Atualizando...':'Criando...';
+    if(id) await updateEvent(id,payload); else await createEvent(payload);
+    await fetchEvents();
+    form.reset(); eventIdInput.value=''; document.getElementById('image-preview-area').innerHTML='';
+    document.getElementById('saveBtn').value='Salvar evento';
+    alert('Evento salvo com sucesso');
+  }catch(err){ console.error(err); alert('Erro: '+(err.message||'ver console')); }
+});
+
+document.getElementById('exportCsv').addEventListener('click', async ()=>{
+  const res = await fetch(API+'/admin/export-registrations',{headers: headersAuth()});
+  if(!res.ok) return alert('Erro ao exportar');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='inscritos.csv'; document.body.appendChild(a); a.click(); a.remove();
+});
+
+document.getElementById('genAllCerts').addEventListener('click', async ()=>{
+  if(!confirm('Gerar certificados para todas as inscrições confirmadas (pode demorar)?')) return;
+  const res = await fetch(API+'/admin/generate-certificates',{method:'POST',headers: headersAuth()});
+  if(!res.ok) return alert('Erro ao iniciar geração');
+  alert('Geração iniciada. Cheque o servidor.');
+});
+
+(async function init(){
+  if(!token) alert('Token admin não encontrado. Faça login e salve token no localStorage com chave "token"');
+  await fetchEvents();
+})();
+</script>
+</body>
+</html>
